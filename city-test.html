@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#9955dd" />
+<title>灵魂匹配城市 · 心理测试</title>
+<style>
+  /* ===== 主题变量（想换颜色改这里）===== */
+  :root{
+    --bg:#ffffff;
+    --text:#111;
+    --sub:#6b6b6b;
+    --purple:#9955dd;
+    --cyan:#33d0dd;
+    --grad:linear-gradient(90deg,#33d0dd 0%,#9955dd 100%);
+    --grad2:linear-gradient(135deg,#f4ecff 0%,#e4faff 100%);
+    --r-btn:999px; --r-card:22px;
+    --sh-soft:0 6px 18px rgba(153,85,221,.12);
+    --sh-cyan:0 8px 22px rgba(51,208,221,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{min-height:100vh;min-height:-webkit-fill-available}
+  .app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding:32px 24px 60px;padding-top:calc(32px + env(safe-area-inset-top));padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+
+  /* ===== 动画 ===== */
+  .page{display:none;animation:fadeIn .45s ease both}
+  .page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes countUp{from{opacity:0}to{opacity:1}}
+  @keyframes popIn{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+
+  /* ===== 封面 ===== */
+  .cover-tag{display:inline-block;padding:6px 14px;border-radius:var(--r-btn);background:rgba(153,85,221,.1);color:var(--purple);font-size:13px;font-weight:500;letter-spacing:1.5px;margin-top:40px}
+  .cover-title{font-size:42px;font-weight:900;line-height:1.2;margin:24px 0 12px;letter-spacing:-.5px}
+  .cover-title span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cover-desc{color:var(--sub);font-size:15px;line-height:1.7;margin-bottom:26px}
+  .cover-illust{width:100%;aspect-ratio:1/1;max-width:300px;margin:10px auto 30px;background:var(--grad2);border-radius:40px;display:flex;align-items:center;justify-content:center;font-size:110px;box-shadow:var(--sh-soft)}
+  .btn-primary{display:block;width:100%;padding:18px;background:var(--grad);color:#fff;border:0;border-radius:var(--r-btn);font-size:17px;font-weight:700;letter-spacing:3px;cursor:pointer;box-shadow:var(--sh-cyan);transition:transform .2s}
+  .btn-primary:active{transform:scale(.97)}
+
+  /* ===== 答题页 ===== */
+  .progress-wrap{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .progress-bar{flex:1;height:6px;background:#f0f0f0;border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;width:0;background:var(--grad);transition:width .35s ease}
+  .progress-text{font-size:13px;color:var(--sub);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+  .question{font-size:24px;font-weight:800;line-height:1.45;margin:6px 0 26px;letter-spacing:-.3px}
+  .options{display:flex;flex-direction:column;gap:14px}
+  .option{padding:18px 20px;border:1.5px solid #f0f0f0;border-radius:18px;background:#fff;color:#222;font-size:15px;line-height:1.5;cursor:pointer;transition:all .25s ease;display:flex;align-items:center}
+  .option:hover{border-color:var(--purple)}
+  .option:active{transform:scale(.98)}
+  .option.selected{border-color:var(--purple);background:linear-gradient(135deg,rgba(153,85,221,.06),rgba(51,208,221,.06));color:var(--purple);font-weight:700}
+  .option-idx{display:inline-block;width:26px;height:26px;border-radius:50%;background:#f5f5f5;color:#999;text-align:center;line-height:26px;font-size:13px;font-weight:700;margin-right:12px;flex-shrink:0;transition:all .25s}
+  .option.selected .option-idx{background:var(--grad);color:#fff}
+
+  /* ===== 结果页 ===== */
+  .result-cover{width:100%;aspect-ratio:4/3;border-radius:var(--r-card);background:var(--grad2);display:flex;align-items:center;justify-content:center;font-size:90px;overflow:hidden;margin-bottom:22px;box-shadow:var(--sh-soft);background-size:cover;background-position:center}
+  .result-hi{color:var(--sub);font-size:13px;letter-spacing:3px;margin-bottom:6px}
+  .result-city{font-size:56px;font-weight:900;line-height:1.05;letter-spacing:-1.5px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px;animation:popIn .7s ease both}
+  .result-slogan{font-size:16px;color:#333;line-height:1.6;margin-bottom:22px;animation:fadeUp .6s .1s ease both}
+  .result-tags{display:flex;gap:12px;margin-bottom:20px;animation:fadeUp .6s .15s ease both}
+  .tag-match{flex:1;padding:14px 12px;border-radius:16px;background:var(--grad);color:#fff;text-align:center;box-shadow:0 6px 18px rgba(51,208,221,.28)}
+  .tag-match .value{font-size:28px;font-weight:900;letter-spacing:-.5px;display:block;font-variant-numeric:tabular-nums}
+  .tag-match .label{font-size:11px;opacity:.9;letter-spacing:2px;margin-top:2px}
+  .tag-personality{flex:1;padding:14px 12px;border-radius:16px;background:rgba(153,85,221,.08);color:var(--purple);text-align:center;display:flex;flex-direction:column;justify-content:center}
+  .tag-personality .value{font-size:16px;font-weight:800;line-height:1.35}
+  .tag-personality .label{font-size:11px;opacity:.7;letter-spacing:2px;margin-top:4px}
+  .personality-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px;animation:fadeUp .6s .2s ease both}
+  .chip{padding:7px 16px;border-radius:var(--r-btn);background:rgba(153,85,221,.1);color:var(--purple);font-size:13px;font-weight:600}
+  .result-intro-title{font-size:15px;font-weight:800;color:#111;margin-bottom:12px;position:relative;padding-left:12px;animation:fadeUp .6s .25s ease both}
+  .result-intro-title::before{content:"";position:absolute;left:0;top:4px;width:4px;height:16px;border-radius:4px;background:var(--grad)}
+  .result-intro{color:#333;font-size:14.5px;line-height:1.9;margin-bottom:30px;animation:fadeUp .6s .3s ease both}
+  .result-actions{display:flex;gap:12px;animation:fadeUp .6s .35s ease both}
+  .btn-ghost{flex:1;padding:15px;background:#fff;color:var(--purple);border:1.5px solid var(--purple);border-radius:var(--r-btn);font-size:15px;font-weight:700;cursor:pointer;transition:transform .2s}
+  .btn-ghost:active{transform:scale(.97)}
+  .result-actions .btn-primary{padding:15px;letter-spacing:1px}
+
+  /* ===== 小屏微调 ===== */
+  @media(max-width:360px){
+    .app{padding:24px 18px 40px}
+    .cover-title{font-size:36px}
+    .result-city{font-size:46px}
+    .question{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== 封面页 ========== -->
+  <section class="page active" id="page-cover">
+    <div class="cover-tag">SOUL × CITY 灵魂匹配</div>
+    <h1 class="cover-title">你的灵魂<br/>属于<span>哪座城市</span>？</h1>
+    <p class="cover-desc">10 道题，测出与你气质最契合的城市。<br/>是烟火成都，还是治愈大理？答完就知道。</p>
+    <div class="cover-illust">🌆</div>
+    <button class="btn-primary" onclick="startQuiz()">开 始 测 试</button>
+  </section>
+
+  <!-- ========== 答题页 ========== -->
+  <section class="page" id="page-quiz">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text">1 / 10</div>
+    </div>
+    <h2 class="question" id="question-title"></h2>
+    <div class="options" id="options-list"></div>
+  </section>
+
+  <!-- ========== 结果页 ========== -->
+  <section class="page" id="page-result">
+    <div class="result-cover" id="result-cover">🏙️</div>
+    <div class="result-hi">SOUL CITY · 你的灵魂城市是</div>
+    <h1 class="result-city" id="result-city">成都</h1>
+    <div class="result-slogan" id="result-slogan"></div>
+    <div class="result-tags">
+      <div class="tag-match">
+        <span class="value" id="result-match">0%</span>
+        <span class="label">MATCH</span>
+      </div>
+      <div class="tag-personality">
+        <span class="value" id="result-mood"></span>
+        <span class="label">MOOD</span>
+      </div>
+    </div>
+    <div class="personality-chips" id="result-chips"></div>
+    <div class="result-intro-title">城 市 与 你</div>
+    <p class="result-intro" id="result-intro"></p>
+    <div class="result-actions">
+      <button class="btn-ghost" onclick="restart()">再 测 一 次</button>
+      <button class="btn-primary" onclick="shareResult()">分 享 结 果</button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ================================================================
+   1. 城市结果库（共 20 座城市）
+   —— 修改文案/标签/背景图直接改下面对象即可
+   —— bg 字段填图片 URL 即显示背景图；留空用 emoji + 渐变兜底
+   ================================================================ */
+const CITIES = {
+  chengdu:   {name:'成都',   emoji:'🐼', slogan:'慢下来，才是生活的正解。', mood:'烟火治愈',
+    bg:'https://images.unsplash.com/photo-1517816428104-797678c7cf0c?w=800&q=80',
+    tags:['慢生活家','美食灵魂','烟火治愈系'],
+    intro:'在这座城市，慢是一种生活哲学。你可以在春熙路的人潮里安然自处，也能在苍蝇馆子里找到最踏实的幸福。麻辣鲜香背后，是这座城对每一个漂泊灵魂的温柔接纳。'},
+  dali:      {name:'大理',   emoji:'🏔️', slogan:'风花雪月，是你要的自由。', mood:'诗意自由',
+    bg:'https://images.unsplash.com/photo-1528181304800-259b08848526?w=800&q=80',
+    tags:['自由灵魂','诗意栖居','慢节奏派'],
+    intro:'苍山洱海之间，你终于可以做回自己。风花雪月不是矫情，而是这座小城送给敏感灵魂的礼物。在这里，慢下来不是停滞，是与自己和解。'},
+  hangzhou:  {name:'杭州',   emoji:'🌿', slogan:'烟雨江南，收藏了你的诗意。', mood:'温柔诗意',
+    bg:'https://images.unsplash.com/photo-1531259736221-58d2a7d0f68f?w=800&q=80',
+    tags:['温柔诗人','文艺气质','江南灵魂'],
+    intro:'西湖的水，柔软了这座城的每一个角落。你带着一点小心思、一点小骄傲，正好可以被这里的诗意接住。宋韵与新意交织，你在其中找到了自己的节奏。'},
+  shanghai:  {name:'上海',   emoji:'🌆', slogan:'你的野心，正好和这座城合拍。', mood:'精致都市',
+    bg:'https://images.unsplash.com/photo-1474181628609-0b7a89d28a1f?w=800&q=80',
+    tags:['都市精致派','时尚玩家','摩登灵魂'],
+    intro:'外滩的风、梧桐区的猫、深夜写字楼的灯——这座城不问你从哪儿来，只看你想成为谁。精致是它的底色，机会是它的诚意。'},
+  beijing:   {name:'北京',   emoji:'🏯', slogan:'大气磅礴，装得下所有梦想。', mood:'大气厚重',
+    bg:'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800&q=80',
+    tags:['大气梦想家','文化底色','格局派'],
+    intro:'在这里，你可以在故宫红墙下发呆，也可以在国贸的玻璃幕墙里追梦。它足够大，大到能装下你所有版本的野心与柔软。'},
+  shenzhen:  {name:'深圳',   emoji:'🌇', slogan:'年轻不问出处，只问方向。', mood:'活力创新',
+    bg:'https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?w=800&q=80',
+    tags:['活力冲刺派','创新灵魂','未来主义'],
+    intro:'这是一座为奔跑而生的城市。你眼神里的光，正好和它此刻的心跳共振。年轻、包容、不问出处——你就是这座城的答案。'},
+  xian:      {name:'西安',   emoji:'🏛️', slogan:'千年月光，落进你今天的碗里。', mood:'厚重烟火',
+    bg:'https://images.unsplash.com/photo-1598887142487-3c854d51eaf2?w=800&q=80',
+    tags:['厚重派','历史控','烟火江湖'],
+    intro:'十三朝古都的厚重，藏在你偶尔的沉静里。你需要一点历史的重量来锚定自己，而这座城正好把千年月光装进了每一碗油泼面里。'},
+  xiamen:    {name:'厦门',   emoji:'🌊', slogan:'海风带着咸味，也带着温柔。', mood:'浪漫治愈',
+    bg:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
+    tags:['浪漫文艺家','海风治愈系','慢日子玩家'],
+    intro:'海风带着咸味的浪漫，正好治愈你敏感的心。鼓浪屿的琴声、沙坡尾的日落——你要的岁月静好，这座城愿意慢慢给你。'},
+  chongqing: {name:'重庆',   emoji:'🌶️', slogan:'热辣直接，才够江湖。', mood:'热辣江湖',
+    bg:'https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=800&q=80',
+    tags:['热辣江湖客','直率派','烟火战士'],
+    intro:'山城的坡坡坎坎，藏着你骨子里的江湖气。你活得热烈、爱得直接，正好配得上这座城的鲜辣与真诚。'},
+  suzhou:    {name:'苏州',   emoji:'🏮', slogan:'一园一亭，都是你的注脚。', mood:'温婉雅致',
+    bg:'https://images.unsplash.com/photo-1537531383496-f4749b8032cf?w=800&q=80',
+    tags:['温婉气质','古典雅致','园林灵魂'],
+    intro:'"上有天堂，下有苏杭"——你有种被时光温柔以待的气质。在这里，一园一亭一评弹，都是你灵魂的注脚。'},
+  qingdao:   {name:'青岛',   emoji:'🍺', slogan:'红瓦绿树，碧海蓝天。', mood:'清爽浪漫',
+    bg:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
+    tags:['海风浪漫家','清爽派','啤酒灵魂'],
+    intro:'红瓦绿树、碧海蓝天——这座城把浪漫写在了海风里。你需要一点海的辽阔来舒展心情，而它正好懂你。'},
+  kunming:   {name:'昆明',   emoji:'🌸', slogan:'四季如春，正好像你。', mood:'温暖闲适',
+    bg:'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=800&q=80',
+    tags:['温暖治愈系','闲适派','花与阳光'],
+    intro:'四季如春的城市，配得上你温暖的底色。呈贡的花海、翠湖的红嘴鸥——你和这座城的相遇，本身就是一种温柔。'},
+  changsha:  {name:'长沙',   emoji:'🔥', slogan:'热闹与热爱，缺一不可。', mood:'热情活力',
+    bg:'https://images.unsplash.com/photo-1519501025264-65ba15a82370?w=800&q=80',
+    tags:['热情烟火家','活力派','夜生活玩家'],
+    intro:'夜生活之都的热闹，正好接住你藏不住的热情。茶颜悦色、文和友、湘江夜景——你就是这座城最鲜活的一部分。'},
+  guangzhou: {name:'广州',   emoji:'🍵', slogan:'一盅两件，日子慢慢过。', mood:'务实包容',
+    bg:'https://images.unsplash.com/photo-1536599018102-9f803c979e14?w=800&q=80',
+    tags:['务实生活派','烟火包容','早茶灵魂'],
+    intro:'"食在广州"的烟火，藏着最实在的幸福。早茶的一盅两件、深夜的糖水铺——这座城教会你，日子要慢慢过，人要好好爱。'},
+  nanjing:   {name:'南京',   emoji:'🍂', slogan:'梧桐落叶，藏着你的书卷气。', mood:'沉稳儒雅',
+    bg:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
+    tags:['沉稳儒雅','书卷气质','古都灵魂'],
+    intro:'六朝古都的沉稳，和你身上那点书卷气刚刚好。梧桐落叶的秋天、玄武湖的春——你在这里，能找到最舒适的存在方式。'},
+  wuhan:     {name:'武汉',   emoji:'🌸', slogan:'两江交汇，正如你的多面。', mood:'豪爽热烈',
+    bg:'https://images.unsplash.com/photo-1536599018102-9f803c979e14?w=800&q=80',
+    tags:['豪爽江湖派','繁华热烈','过早灵魂'],
+    intro:'长江与汉江在此交汇，正如你身上兼有的豪爽与细腻。热干面、樱花、江滩夜风——这座城的江湖气，正好合你脾胃。'},
+  lhasa:     {name:'拉萨',   emoji:'☸️', slogan:'海拔越高，杂念越少。', mood:'纯净精神',
+    bg:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
+    tags:['纯净灵魂','精神追寻者','独行侠'],
+    intro:'布达拉宫的白墙、大昭寺的酥油灯——你需要一点信仰来安放灵魂。在这里，海拔越高，杂念越少。'},
+  lijiang:   {name:'丽江',   emoji:'⛰️', slogan:'浪漫从未过时。', mood:'慢悠浪漫',
+    bg:'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80',
+    tags:['慢悠浪漫家','自由派','古城灵魂'],
+    intro:'古城的青石板路上，写着你渴望的诗与远方。玉龙雪山的雪、束河的月——这座城让你相信，浪漫从未过时。'},
+  hongkong:  {name:'香港',   emoji:'🌃', slogan:'忙碌与热爱，可以共存。', mood:'多元繁华',
+    bg:'https://images.unsplash.com/photo-1536599018102-9f803c979e14?w=800&q=80',
+    tags:['多元精致派','繁华玩家','霓虹灵魂'],
+    intro:'维港的霓虹、中环的脚步、庙街的烟火——这座城教会你，忙碌与热爱可以共存。你的多面，它都懂。'},
+  taipei:    {name:'台北',   emoji:'🌧️', slogan:'温柔，是这里送给世界的礼物。', mood:'温柔文艺',
+    bg:'https://images.unsplash.com/photo-1526401485004-46910ecc8e51?w=800&q=80',
+    tags:['温柔文艺派','清新气质','书店灵魂'],
+    intro:'"温柔"两个字，是这座城送给世界的礼物。诚品书店的深夜、九份的雨、永康街的巷子——你要的清新与文艺，都在这里。'}
+};
+
+/* ================================================================
+   2. 题库（10 道题 × 4 选项）
+   options[i].scores 的 key 必须来自 CITIES 的 key
+   —— 改题：改 title / options.text / options.scores 即可
+   ================================================================ */
+const QUESTIONS = [
+  { title:'你理想中的周末上午是？',
+    options:[
+      {text:'在城市咖啡馆看书发呆',       scores:{hangzhou:3,suzhou:2,taipei:2,nanjing:2}},
+      {text:'逛菜市场买菜做顿饭',         scores:{chengdu:3,changsha:2,guangzhou:2,kunming:2}},
+      {text:'去海边散步吹吹风',           scores:{xiamen:3,qingdao:3,dali:1}},
+      {text:'睡到自然醒然后出门冒险',     scores:{dali:3,lijiang:3,lhasa:2}}]},
+  { title:'你更向往哪种城市气质？',
+    options:[
+      {text:'车水马龙、霓虹闪烁',         scores:{shanghai:3,hongkong:3,shenzhen:2}},
+      {text:'古朴静谧、烟火袅袅',         scores:{xian:3,nanjing:2,suzhou:2}},
+      {text:'山水灵秀、云雾缭绕',         scores:{dali:2,lijiang:2,lhasa:3}},
+      {text:'海风椰林、悠然自在',         scores:{xiamen:3,qingdao:2,taipei:2}}]},
+  { title:'有一个长假，你会怎么过？',
+    options:[
+      {text:'一个人独自远行',             scores:{lhasa:3,dali:2,lijiang:2}},
+      {text:'和三五好友聚会开怀',         scores:{chongqing:3,changsha:3,wuhan:2}},
+      {text:'泡在博物馆、美术馆、书店里', scores:{beijing:3,nanjing:2,taipei:2,hangzhou:1}},
+      {text:'逛街、看展、买买买',         scores:{shanghai:3,hongkong:3,guangzhou:2}}]},
+  { title:'面对突然的压力，你会？',
+    options:[
+      {text:'立刻行动，打破僵局',         scores:{shenzhen:3,shanghai:2,chongqing:2}},
+      {text:'找朋友聊天诉说',             scores:{changsha:2,chengdu:2,guangzhou:2,wuhan:2}},
+      {text:'独处冥想，慢慢消化',         scores:{lhasa:3,dali:2,suzhou:1}},
+      {text:'出去走走，换个环境',         scores:{xiamen:2,lijiang:2,kunming:2,qingdao:1}}]},
+  { title:'你的社交风格更像？',
+    options:[
+      {text:'自来熟，能聊到天亮',         scores:{chongqing:3,changsha:3,wuhan:2,chengdu:1}},
+      {text:'安静地做倾听者',             scores:{suzhou:3,nanjing:2,taipei:2,hangzhou:1}},
+      {text:'场面上得体，私下亲密',       scores:{shanghai:3,beijing:2,hongkong:2}},
+      {text:'慢热，但真挚',               scores:{kunming:2,dali:2,xiamen:2,qingdao:1}}]},
+  { title:'最能戳中你的味道是？',
+    options:[
+      {text:'麻辣鲜香，直击味蕾',         scores:{chongqing:3,chengdu:3,changsha:2}},
+      {text:'清淡精致，注重摆盘',         scores:{suzhou:3,hangzhou:3,shanghai:1}},
+      {text:'大快朵颐，豪爽江湖',         scores:{wuhan:3,xian:2,beijing:2}},
+      {text:'清新健康，原味自然',         scores:{xiamen:2,kunming:2,taipei:2,qingdao:2}}]},
+  { title:'你如何表达对一个人的喜欢？',
+    options:[
+      {text:'直接告白，火热真诚',         scores:{changsha:2,chongqing:2,chengdu:1,wuhan:1}},
+      {text:'写在日记里，藏在心底',       scores:{suzhou:2,nanjing:2,hangzhou:2,taipei:1}},
+      {text:'用行动默默陪伴',             scores:{kunming:2,dali:2,guangzhou:2,qingdao:1}},
+      {text:'送浪漫的礼物、制造惊喜',     scores:{shanghai:2,hongkong:2,xiamen:2,lijiang:1}}]},
+  { title:'你理想的工作节奏是？',
+    options:[
+      {text:'冲刺型：high 起来能爆肝',    scores:{shenzhen:3,shanghai:2,hongkong:2,beijing:1}},
+      {text:'稳定型：朝九晚五按部就班',   scores:{nanjing:2,guangzhou:2,hangzhou:2,beijing:1}},
+      {text:'弹性型：来灵感才动手',       scores:{dali:2,chengdu:2,lijiang:2,xiamen:1}},
+      {text:'自由型：远程办公、随时切换', scores:{dali:2,kunming:2,taipei:2,lhasa:1}}]},
+  { title:'哪种画面最治愈你？',
+    options:[
+      {text:'巷子里的一碗热汤面',         scores:{chengdu:3,xian:2,wuhan:2,changsha:1}},
+      {text:'海边落日、晚风轻拂',         scores:{xiamen:3,qingdao:3,dali:1}},
+      {text:'山顶星空、雪山静默',         scores:{lhasa:3,lijiang:2,dali:2}},
+      {text:'江南烟雨、青瓦白墙',         scores:{suzhou:3,hangzhou:2,nanjing:2}}]},
+  { title:'你对未来最向往的画面是？',
+    options:[
+      {text:'财务自由，事业有成',         scores:{shanghai:2,hongkong:3,shenzhen:3,beijing:1}},
+      {text:'有个小院、种花养猫',         scores:{dali:2,kunming:2,suzhou:2,chengdu:2}},
+      {text:'走遍山川湖海',               scores:{lhasa:2,lijiang:2,dali:2,qingdao:1}},
+      {text:'家人朋友都在身边',           scores:{guangzhou:2,chengdu:2,changsha:2,wuhan:2}}]}
+];
+
+/* ================================================================
+   3. 交互逻辑
+   ================================================================ */
+let currentIndex = 0;   // 当前题目下标
+let scoreMap = {};      // 各城市累计分数
+
+/** 初始化各城市分数为 0 */
+function initScore(){
+  scoreMap = {};
+  Object.keys(CITIES).forEach(k => scoreMap[k] = 0);
+}
+
+/** 平滑切页 + 回到顶部 */
+function switchPage(id){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(id);
+  target.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/** 开始测试 */
+function startQuiz(){
+  initScore();
+  currentIndex = 0;
+  renderQuestion();
+  switchPage('page-quiz');
+}
+
+/** 渲染当前题目 */
+function renderQuestion(){
+  const q = QUESTIONS[currentIndex];
+  document.getElementById('question-title').textContent = (currentIndex+1) + '. ' + q.title;
+  document.getElementById('progress-text').textContent = (currentIndex+1) + ' / ' + QUESTIONS.length;
+  document.getElementById('progress-fill').style.width = (currentIndex / QUESTIONS.length * 100) + '%';
+
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt,i) => {
+    const el = document.createElement('div');
+    el.className = 'option';
+    el.innerHTML = '<span class="option-idx">'+letters[i]+'</span><span>'+opt.text+'</span>';
+    el.onclick = () => onSelect(el, opt);
+    list.appendChild(el);
+  });
+
+  // 题目切换淡入
+  const page = document.getElementById('page-quiz');
+  page.style.animation = 'none';
+  void page.offsetWidth;
+  page.style.animation = 'fadeIn .4s ease both';
+}
+
+/** 用户选中选项 */
+function onSelect(el, opt){
+  document.querySelectorAll('#options-list .option')
+    .forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+
+  Object.keys(opt.scores).forEach(k => {
+    if (scoreMap[k] != null) scoreMap[k] += opt.scores[k];
+  });
+
+  document.getElementById('progress-fill').style.width =
+    ((currentIndex+1) / QUESTIONS.length * 100) + '%';
+
+  setTimeout(() => {
+    if (currentIndex < QUESTIONS.length - 1){
+      currentIndex++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 320);
+}
+
+/** 计算并展示结果 */
+function showResult(){
+  let max = -1;
+  Object.values(scoreMap).forEach(v => { if(v > max) max = v; });
+  const winners = Object.keys(scoreMap).filter(k => scoreMap[k] === max);
+  const key = winners[Math.floor(Math.random() * winners.length)];
+  const city = CITIES[key];
+
+  // 匹配度 85% - 98% 随机
+  const match = Math.floor(85 + Math.random() * 14);
+
+  // 文本填充
+  document.getElementById('result-city').textContent = city.name;
+  document.getElementById('result-slogan').textContent = city.slogan;
+  document.getElementById('result-mood').textContent = city.mood;
+  document.getElementById('result-intro').textContent = city.intro;
+
+  // 性格标签 chips
+  const chips = document.getElementById('result-chips');
+  chips.innerHTML = '';
+  city.tags.forEach(t => {
+    const c = document.createElement('span');
+    c.className = 'chip';
+    c.textContent = '#' + t;
+    chips.appendChild(c);
+  });
+
+  // 背景图 / emoji 兜底
+  const cover = document.getElementById('result-cover');
+  if (city.bg){
+    cover.style.backgroundImage = 'url('+city.bg+')';
+    cover.textContent = '';
+  } else {
+    cover.style.backgroundImage = 'linear-gradient(135deg,#f4ecff 0%,#e4faff 100%)';
+    cover.textContent = city.emoji;
+  }
+
+  switchPage('page-result');
+
+  // 匹配度数字渐显 + 滚动动画
+  animateNumber(document.getElementById('result-match'), 0, match, 1200, '%');
+}
+
+/** 数字滚动 + 渐显 */
+function animateNumber(el, from, to, duration, suffix){
+  const start = performance.now();
+  el.style.animation = 'countUp .6s ease both';
+  function tick(now){
+    const p = Math.min(1, (now - start) / duration);
+    const e = 1 - Math.pow(1 - p, 3); // easeOutCubic
+    const val = Math.floor(from + (to - from) * e);
+    el.textContent = val + (suffix || '');
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = to + (suffix || '');
+  }
+  requestAnimationFrame(tick);
+}
+
+/** 重新开始 */
+function restart(){ switchPage('page-cover'); }
+
+/** 分享结果：优先系统分享 → 剪贴板 → alert 兜底 */
+function shareResult(){
+  const text = '我的灵魂城市是：' + document.getElementById('result-city').textContent
+    + '｜' + document.getElementById('result-slogan').textContent
+    + ' 快来测测你的：' + location.href;
+  if (navigator.share){
+    navigator.share({title:'灵魂匹配城市',text:text}).catch(()=>{});
+  } else if (navigator.clipboard){
+    navigator.clipboard.writeText(text)
+      .then(() => alert('结果已复制，快去粘贴分享吧～'))
+      .catch(() => alert(text));
+  } else {
+    alert(text);
+  }
+}
+</script>
+</body>
+</html>
